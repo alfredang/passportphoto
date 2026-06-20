@@ -14,18 +14,22 @@
 		AF75ECD85DD216ECC28A7874 /* CameraManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD5FCEE98AD248F3FACCA919 /* CameraManager.swift */; };
 		CF6307A1F5C6164E82E61E91 /* PassportPhotoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2F70572D6AFFD3496CCFBE /* PassportPhotoApp.swift */; };
 		E4FBF68509A798CAD96DAD74 /* ResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23CF24A7196D628D39D331E2 /* ResultView.swift */; };
+		E5F03CEB0B62401BBE8D1792 /* FeedbackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D55A8C38FA1B5723B9C9814B /* FeedbackView.swift */; };
 		EECDD3DFD8D2A457D02A15AB /* CameraView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D9073FA1988D8844EE23D3D /* CameraView.swift */; };
+		EF84F63E65ED0F9868A0FE31 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5024EB9570D6231DFD5C4B9A /* AboutView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		23CF24A7196D628D39D331E2 /* ResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultView.swift; sourceTree = "<group>"; };
 		24771915A395A3574187E33E /* PhotoSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSpec.swift; sourceTree = "<group>"; };
 		3AC154DABF4BC20099DDF3E9 /* PassportPhotoProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PassportPhotoProcessor.swift; sourceTree = "<group>"; };
+		5024EB9570D6231DFD5C4B9A /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
 		53812B7F18A46BB0220BF323 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		7D9073FA1988D8844EE23D3D /* CameraView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraView.swift; sourceTree = "<group>"; };
 		AC2F70572D6AFFD3496CCFBE /* PassportPhotoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PassportPhotoApp.swift; sourceTree = "<group>"; };
 		BB280B33B20166254942D023 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		CD5FCEE98AD248F3FACCA919 /* CameraManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraManager.swift; sourceTree = "<group>"; };
+		D55A8C38FA1B5723B9C9814B /* FeedbackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackView.swift; sourceTree = "<group>"; };
 		D7C38F5324C264A9572E9A68 /* PassportPhoto.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PassportPhoto.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F72BEBB779AA2A8C5225C68C /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -42,9 +46,11 @@
 		8346F9285631A624AFF2CF5C /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				5024EB9570D6231DFD5C4B9A /* AboutView.swift */,
 				CD5FCEE98AD248F3FACCA919 /* CameraManager.swift */,
 				7D9073FA1988D8844EE23D3D /* CameraView.swift */,
 				F72BEBB779AA2A8C5225C68C /* ContentView.swift */,
+				D55A8C38FA1B5723B9C9814B /* FeedbackView.swift */,
 				53812B7F18A46BB0220BF323 /* Info.plist */,
 				AC2F70572D6AFFD3496CCFBE /* PassportPhotoApp.swift */,
 				3AC154DABF4BC20099DDF3E9 /* PassportPhotoProcessor.swift */,
@@ -93,7 +99,7 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					29F47406801499611054EE58 = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = GU9WTSTX9M;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -122,9 +128,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				EF84F63E65ED0F9868A0FE31 /* AboutView.swift in Sources */,
 				AF75ECD85DD216ECC28A7874 /* CameraManager.swift in Sources */,
 				EECDD3DFD8D2A457D02A15AB /* CameraView.swift in Sources */,
 				9F82085552CE760BFC9F6A2D /* ContentView.swift in Sources */,
+				E5F03CEB0B62401BBE8D1792 /* FeedbackView.swift in Sources */,
 				CF6307A1F5C6164E82E61E91 /* PassportPhotoApp.swift in Sources */,
 				64BAA22CE675A15F54CFCC55 /* PassportPhotoProcessor.swift in Sources */,
 				9F9788FCD3E96BD0BC983977 /* PhotoSpec.swift in Sources */,
@@ -172,7 +180,7 @@
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = GU9WTSTX9M;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -219,7 +227,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.alfredang.passportphoto;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -239,7 +247,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.alfredang.passportphoto;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -279,7 +287,7 @@
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = GU9WTSTX9M;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;

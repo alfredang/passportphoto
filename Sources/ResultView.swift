@@ -40,25 +40,39 @@ struct ResultView: View {
                 )
                 .shadow(color: .black.opacity(0.12), radius: 12, y: 6)
 
-            Text("\(spec.name) · \(Int(spec.pixelSize.width)) × \(Int(spec.pixelSize.height)) px @ 300 DPI")
+            Text("\(spec.flag) \(spec.country) · \(spec.detail) · \(Int(spec.pixelSize.width)) × \(Int(spec.pixelSize.height)) px @ 300 DPI")
                 .font(.caption)
                 .foregroundStyle(Theme.secondaryText)
+                .multilineTextAlignment(.center)
         }
         .padding(.top, 8)
     }
 
     private var specSwitcher: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Size").font(.headline)
-            Picker("Size", selection: Binding(
-                get: { spec },
-                set: { onChangeSpec($0) }
-            )) {
-                ForEach(PhotoSpec.all) { option in
-                    Text(option.name).tag(option)
+            Text("Country").font(.headline)
+            Menu {
+                Picker("Country", selection: Binding(
+                    get: { spec },
+                    set: { onChangeSpec($0) }
+                )) {
+                    ForEach(PhotoSpec.all) { option in
+                        Text("\(option.flag)  \(option.country) · \(option.detail)").tag(option)
+                    }
                 }
+            } label: {
+                HStack {
+                    Text(spec.flag).font(.title3)
+                    Text(spec.country).font(.body.weight(.medium))
+                    Spacer()
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Theme.secondaryText)
+                }
+                .padding(14)
+                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
-            .pickerStyle(.segmented)
+            .foregroundStyle(Theme.primaryText)
         }
     }
 

@@ -1,10 +1,26 @@
 import PhotosUI
 import SwiftUI
 
+/// Root tab bar: the photo maker, Feedback (WhatsApp), and About.
 struct ContentView: View {
+    var body: some View {
+        TabView {
+            MakePhotoView()
+                .tabItem { Label("Photo", systemImage: "camera.viewfinder") }
+            FeedbackView()
+                .tabItem { Label("Feedback", systemImage: "message") }
+            AboutView()
+                .tabItem { Label("About", systemImage: "info.circle") }
+        }
+        .tint(Theme.accent)
+    }
+}
+
+/// The main passport-photo creation flow.
+struct MakePhotoView: View {
     @State private var sourceImage: UIImage?
     @State private var resultImage: UIImage?
-    @State private var spec: PhotoSpec = .usPassport
+    @State private var spec: PhotoSpec = .default
     @State private var isProcessing = false
     @State private var errorMessage: String?
     @State private var showCamera = false
@@ -73,7 +89,7 @@ struct ContentView: View {
         ScrollView {
             VStack(spacing: 28) {
                 heroCard
-                specPicker
+                countryPicker
                 actionButtons
                 tips
             }
@@ -102,30 +118,33 @@ struct ContentView: View {
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous))
     }
 
-    private var specPicker: some View {
+    private var countryPicker: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Photo size")
+            Text("Country")
                 .font(.headline)
-            ForEach(PhotoSpec.all) { option in
-                Button {
-                    spec = option
-                } label: {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(option.name).font(.body.weight(.medium))
-                            Text(option.detail).font(.caption).foregroundStyle(Theme.secondaryText)
-                        }
-                        Spacer()
-                        Image(systemName: spec == option ? "checkmark.circle.fill" : "circle")
-                            .foregroundStyle(spec == option ? Theme.accent : Theme.secondaryText)
-                            .font(.title3)
+            Menu {
+                Picker("Country", selection: $spec) {
+                    ForEach(PhotoSpec.all) { option in
+                        Text("\(option.flag)  \(option.country) · \(option.detail)").tag(option)
                     }
-                    .padding(14)
-                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(Theme.primaryText)
+            } label: {
+                HStack {
+                    Text(spec.flag).font(.title2)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(spec.country).font(.body.weight(.medium))
+                        Text("Passport photo · \(spec.detail)")
+                            .font(.caption).foregroundStyle(Theme.secondaryText)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Theme.secondaryText)
+                }
+                .padding(14)
+                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
+            .foregroundStyle(Theme.primaryText)
         }
     }
 
@@ -194,6 +213,14 @@ struct ContentView: View {
     private func reset() {
         sourceImage = nil
         resultImage = nil
+    }
+}
+
+extension Bundle {
+    static var appVersion: String {
+        let v = main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
+        let b = main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
+        return "\(v) (\(b))"
     }
 }
 

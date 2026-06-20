@@ -19,18 +19,28 @@
 - **Pure white background** compositing that meets passport / visa requirements.
 - **Distraction & noise filtering** — clutter behind you is removed, edges are softened for a clean cut-out.
 - **Face-aware cropping** that sizes and positions your head to official specifications (head height & eye line).
-- **Multiple document sizes** — US Passport (2×2 in), ICAO Passport/Visa (35×45 mm), and Schengen Visa.
+- **Per-country sizes** — pick your country (🇸🇬 Singapore by default) and the photo is cropped to that country's official passport dimensions.
 - **300 DPI print-ready output** rendered at the exact pixel dimensions each authority expects.
 - **Save to Photos or Share** directly from the app.
+- **Feedback & About tabs** — message us on WhatsApp, view app/developer info.
 - **Privacy first** — every image is processed on-device. Nothing is uploaded.
 
-## 📐 Supported Photo Specs
+## 📐 Supported Countries
 
-| Spec | Physical size | Output (300 DPI) |
-|------|---------------|------------------|
-| US Passport | 51 × 51 mm (2 × 2 in) | 600 × 600 px |
-| Passport / Visa (ICAO) | 35 × 45 mm | 413 × 531 px |
-| Schengen Visa | 35 × 45 mm | 413 × 531 px |
+The default is **Singapore (35 × 45 mm)**. Output pixel sizes are at 300 DPI.
+
+| Country | Physical size | Output (300 DPI) |
+|---------|---------------|------------------|
+| 🇸🇬 Singapore *(default)* | 35 × 45 mm | 413 × 531 px |
+| 🇺🇸 United States | 51 × 51 mm (2 × 2 in) | 600 × 600 px |
+| 🇬🇧 United Kingdom | 35 × 45 mm | 413 × 531 px |
+| 🇪🇺 EU / Schengen | 35 × 45 mm | 413 × 531 px |
+| 🇦🇺 Australia | 35 × 45 mm | 413 × 531 px |
+| 🇨🇦 Canada | 50 × 70 mm | 591 × 827 px |
+| 🇮🇳 India | 35 × 45 mm | 413 × 531 px |
+| 🇨🇳 China | 33 × 48 mm | 390 × 567 px |
+| 🇯🇵 Japan | 35 × 45 mm | 413 × 531 px |
+| 🇲🇾 Malaysia | 35 × 50 mm | 413 × 591 px |
 
 ## 🧠 How It Works
 
@@ -83,12 +93,14 @@ passportphoto/
 ├── project.yml                      # XcodeGen project definition
 ├── Sources/
 │   ├── PassportPhotoApp.swift       # App entry point
-│   ├── ContentView.swift            # Main screen + flow orchestration
+│   ├── ContentView.swift            # Root tab bar + main photo flow
 │   ├── CameraView.swift             # Camera UI + preview bridge
 │   ├── CameraManager.swift          # AVFoundation capture session
 │   ├── PassportPhotoProcessor.swift # Vision segmentation + crop engine
-│   ├── PhotoSpec.swift              # Document size specifications
+│   ├── PhotoSpec.swift              # Per-country size specifications
 │   ├── ResultView.swift             # Preview, save & share
+│   ├── AboutView.swift              # About tab (app + developer info)
+│   ├── FeedbackView.swift           # Feedback tab (WhatsApp)
 │   └── Theme.swift                  # Design tokens & button styles
 └── Resources/
     └── Assets.xcassets              # App icon & accent color
