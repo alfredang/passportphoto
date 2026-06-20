@@ -1,0 +1,180 @@
+import CoreImage
+import CoreImage.CIFilterBuiltins
+import UIKit
+import Vision
+
+enum ProcessingError: LocalizedError {
+    case invalidImage
+    case noPersonDetected
+    case maskFailed
+
+    var errorDescription: String? {
+        switch self {
+        case .invalidImage: return "That image couldn't be read. Try another photo."
+        case .noPersonDetected: return "No person was found in the photo. Make sure your face is clearly visible."
+        case .maskFailed: return "We couldn't separate you from the background. Try better lighting."
+        }
+    }
+}
+
+/// Turns an arbitrary selfie into a compliant passport photo:
+/// 1. Isolates the person with a Vision foreground mask (removes background + distractors).
+/// 2. Composites the person onto a pure white background.
+/// 3. Crops & scales around the detected face to the chosen spec at 300 DPI.
+struct PassportPhotoProcessor {
+    private let ciContext = CIContext(options: [.useSoftwareRenderer: false])
+
+    func process(_ input: UIImage, spec: PhotoSpec) async throws -> UIImage {
+        try await Task.detached(priority: .userInitiated) {
+            try Self.run(input, spec: spec, context: ciContext)
+        }.value
+    }
+
+    private static func run(_ input: UIImage, spec: PhotoSpec, context: CIContext) throws -> UIImage {
+        // 1. Normalize orientation to .up so all coordinate math is straightforward.
+        guard let normalized = input.normalizedUp(),
+              let cgImage = normalized.cgImage else {
+            throw ProcessingError.invalidImage
+        }
+        let ciImage = CIImage(cgImage: cgImage)
+        let extent = ciImage.extent
+        let W = extent.width
+        let H = extent.height
+
+        let handler = VNImageRequestHandler(cgImage: cgImage, orientation: .up, options: [:])
+
+        // 2. Foreground person mask (background / clutter removal).
+        let maskRequest = VNGenerateForegroundInstanceMaskRequest()
+        try handler.perform([maskRequest])
+        guard let maskResult = maskRequest.results?.first,
+              !maskResult.allInstances.isEmpty else {
+            throw ProcessingError.noPersonDetected
+        }
+        let maskBuffer: CVPixelBuffer
+        do {
+            maskBuffer = try maskResult.generateScaledMaskForImage(
+                forInstances: maskResult.allInstances,
+                from: handler
+            )
+        } catch {
+            throw ProcessingError.maskFailed
+        }
+
+        var maskCI = CIImage(cvPixelBuffer: maskBuffer)
+        // Match the mask extent to the source image extent.
+        if maskCI.extent.size != extent.size {
+            let sx = W / maskCI.extent.width
+            let sy = H / maskCI.extent.height
+            maskCI = maskCI.transformed(by: CGAffineTransform(scaleX: sx, y: sy))
+        }
+        // Soften the mask edge slightly for a clean, natural cut-out.
+        let softMask = maskCI
+            .applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: 1.2])
+            .cropped(to: extent)
+
+        // 3. Composite person over solid white.
+        let whiteBackground = CIImage(color: .white).cropped(to: extent)
+        let composited = ciImage.applyingFilter("CIBlendWithMask", parameters: [
+            kCIInputBackgroundImageKey: whiteBackground,
+            kCIInputMaskImageKey: softMask
+        ])
+
+        guard let compositedCG = context.createCGImage(composited, from: extent) else {
+            throw ProcessingError.maskFailed
+        }
+        let compositedImage = UIImage(cgImage: compositedCG)
+
+        // 4. Determine the crop rectangle from face geometry (top-left coordinates).
+        let cropRect = faceAwareCropRect(cgImage: cgImage, imageSize: CGSize(width: W, height: H), spec: spec)
+
+        // 5. Render the final fixed-size photo, padding with white where needed.
+        return renderFinal(from: compositedImage, cropRect: cropRect, spec: spec)
+    }
+
+    /// Computes the crop rectangle in TOP-LEFT pixel coordinates.
+    private static func faceAwareCropRect(cgImage: CGImage, imageSize: CGSize, spec: PhotoSpec) -> CGRect {
+        let W = imageSize.width
+        let H = imageSize.height
+
+        let faceRequest = VNDetectFaceRectanglesRequest()
+        let handler = VNImageRequestHandler(cgImage: cgImage, orientation: .up, options: [:])
+        try? handler.perform([faceRequest])
+
+        guard let face = (faceRequest.results)?
+            .max(by: { $0.boundingBox.width * $0.boundingBox.height < $1.boundingBox.width * $1.boundingBox.height }) else {
+            // Fallback: centered crop to the spec aspect ratio.
+            return centeredCrop(imageSize: imageSize, spec: spec)
+        }
+
+        // Vision boundingBox is normalized, origin bottom-left → convert to top-left pixels.
+        let bb = face.boundingBox
+        let faceTL = CGRect(
+            x: bb.minX * W,
+            y: (1 - bb.maxY) * H,
+            width: bb.width * W,
+            height: bb.height * H
+        )
+
+        // The detected face rect ≈ brow→chin. Extend ~1.5x to approximate crown→chin (full head).
+        let headHeight = faceTL.height * 1.5
+        let cropHeight = headHeight / spec.headHeightFraction
+        let cropWidth = cropHeight * spec.aspectRatio
+
+        // Eye line ~40% down from the top of the face rect.
+        let eyeY = faceTL.minY + faceTL.height * 0.40
+        let faceCenterX = faceTL.midX
+
+        let cropTop = eyeY - cropHeight * (1 - spec.eyeLineFromBottom)
+        let cropLeft = faceCenterX - cropWidth / 2
+
+        return CGRect(x: cropLeft, y: cropTop, width: cropWidth, height: cropHeight)
+    }
+
+    private static func centeredCrop(imageSize: CGSize, spec: PhotoSpec) -> CGRect {
+        let W = imageSize.width
+        let H = imageSize.height
+        let targetAR = spec.aspectRatio
+        var cropW = W
+        var cropH = cropW / targetAR
+        if cropH > H {
+            cropH = H
+            cropW = cropH * targetAR
+        }
+        return CGRect(x: (W - cropW) / 2, y: (H - cropH) / 2, width: cropW, height: cropH)
+    }
+
+    /// Draws the composited image into a fixed-size white canvas so the crop rect maps to the full output.
+    private static func renderFinal(from image: UIImage, cropRect: CGRect, spec: PhotoSpec) -> UIImage {
+        let outSize = spec.pixelSize
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+
+        let renderer = UIGraphicsImageRenderer(size: outSize, format: format)
+        return renderer.image { ctx in
+            UIColor.white.setFill()
+            ctx.fill(CGRect(origin: .zero, size: outSize))
+
+            let scale = outSize.height / cropRect.height
+            let drawW = image.size.width * scale
+            let drawH = image.size.height * scale
+            let drawX = -cropRect.minX * scale
+            let drawY = -cropRect.minY * scale
+            image.draw(in: CGRect(x: drawX, y: drawY, width: drawW, height: drawH))
+        }
+    }
+}
+
+extension UIImage {
+    /// Redraws the image with orientation baked in so `cgImage` is upright (.up).
+    func normalizedUp() -> UIImage? {
+        if imageOrientation == .up { return self }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = scale
+        let renderer = UIGraphicsImageRenderer(size: size, format: format)
+        let result = renderer.image { _ in
+            draw(in: CGRect(origin: .zero, size: size))
+        }
+        return result
+    }
+}
