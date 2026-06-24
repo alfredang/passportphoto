@@ -7,10 +7,19 @@
 ![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?logo=swift)
 ![Vision](https://img.shields.io/badge/Apple-Vision-black?logo=apple)
 ![License](https://img.shields.io/badge/license-MIT-green)
+[![App Store](https://img.shields.io/badge/App%20Store-Download-0D96F6?logo=apple)](https://apps.apple.com/us/app/tertiary-passport-photo/id6782430909)
+
+<p align="center">
+  <a href="https://apps.apple.com/us/app/tertiary-passport-photo/id6782430909">
+    <img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" alt="Download on the App Store" height="48" />
+  </a>
+</p>
 
 <p align="center">
   <img src="screenshot.png" alt="Passport Photo — home screen" width="300" />
 </p>
+
+> 📲 **Now available on the App Store** — [Tertiary Passport Photo](https://apps.apple.com/us/app/tertiary-passport-photo/id6782430909)
 
 ## ✨ Features
 

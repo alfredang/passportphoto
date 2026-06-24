@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		64BAA22CE675A15F54CFCC55 /* PassportPhotoProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AC154DABF4BC20099DDF3E9 /* PassportPhotoProcessor.swift */; };
+		91B8F2196583E56A3617937A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F4296B5D60B5AB568E6F6ABC /* Assets.xcassets */; };
 		99D876C641788F92836D46D3 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB280B33B20166254942D023 /* Theme.swift */; };
 		9F82085552CE760BFC9F6A2D /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F72BEBB779AA2A8C5225C68C /* ContentView.swift */; };
 		9F9788FCD3E96BD0BC983977 /* PhotoSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24771915A395A3574187E33E /* PhotoSpec.swift */; };
@@ -31,13 +32,23 @@
 		CD5FCEE98AD248F3FACCA919 /* CameraManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraManager.swift; sourceTree = "<group>"; };
 		D55A8C38FA1B5723B9C9814B /* FeedbackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackView.swift; sourceTree = "<group>"; };
 		D7C38F5324C264A9572E9A68 /* PassportPhoto.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PassportPhoto.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F4296B5D60B5AB568E6F6ABC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F72BEBB779AA2A8C5225C68C /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		42A5EF90F970F3EB8AFE8C19 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				F4296B5D60B5AB568E6F6ABC /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
 		6C65EC9A746A272106DA800A = {
 			isa = PBXGroup;
 			children = (
+				42A5EF90F970F3EB8AFE8C19 /* Resources */,
 				8346F9285631A624AFF2CF5C /* Sources */,
 				AF0F8303CC6CA25502917892 /* Products */,
 			);
@@ -77,6 +88,7 @@
 			buildConfigurationList = A87998F545B5B936D85085EB /* Build configuration list for PBXNativeTarget "PassportPhoto" */;
 			buildPhases = (
 				B63450DC74AFA53B39360061 /* Sources */,
+				073107D06C9C7B9B0617BF13 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -122,6 +134,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		073107D06C9C7B9B0617BF13 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				91B8F2196583E56A3617937A /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		B63450DC74AFA53B39360061 /* Sources */ = {
@@ -178,7 +201,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = GU9WTSTX9M;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -285,7 +308,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = GU9WTSTX9M;
 				ENABLE_NS_ASSERTIONS = NO;
