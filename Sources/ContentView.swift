@@ -25,6 +25,8 @@ struct MakePhotoView: View {
     @State private var errorMessage: String?
     @State private var showCamera = false
     @State private var pickerItem: PhotosPickerItem?
+    /// Off = keep the photo's own background (e.g. already taken against a white wall).
+    @AppStorage("replaceBackground") private var replaceBackground = true
 
     private let processor = PassportPhotoProcessor()
 
@@ -74,12 +76,20 @@ struct MakePhotoView: View {
             ResultView(
                 image: resultImage,
                 spec: spec,
+                replaceBackground: replaceBackground,
                 onRetake: reset,
                 onChangeSpec: { newSpec in
                     spec = newSpec
                     if let sourceImage { process(sourceImage) }
+                },
+                onChangeBackground: { replace in
+                    replaceBackground = replace
+                    if let sourceImage { process(sourceImage) }
                 }
             )
+            .overlay {
+                if isProcessing { processingOverlay }
+            }
         } else {
             startScreen
         }
@@ -90,6 +100,7 @@ struct MakePhotoView: View {
             VStack(spacing: 28) {
                 heroCard
                 countryPicker
+                BackgroundToggle(replaceBackground: $replaceBackground)
                 actionButtons
                 tips
             }
@@ -108,7 +119,7 @@ struct MakePhotoView: View {
             Text("Studio-quality passport photos")
                 .font(.title3.bold())
                 .multilineTextAlignment(.center)
-            Text("Take a selfie and we'll remove the background, clean up distractions, and crop it to an official size — all on your device.")
+            Text("Take a selfie and we'll remove the background, crop it to an official size, and lay it out on a 4×6 print — all on your device.")
                 .font(.subheadline)
                 .foregroundStyle(Theme.secondaryText)
                 .multilineTextAlignment(.center)
@@ -201,7 +212,7 @@ struct MakePhotoView: View {
         errorMessage = nil
         Task {
             do {
-                let result = try await processor.process(image, spec: spec)
+                let result = try await processor.process(image, spec: spec, replaceBackground: replaceBackground)
                 resultImage = result
             } catch {
                 errorMessage = error.localizedDescription
@@ -213,6 +224,27 @@ struct MakePhotoView: View {
     private func reset() {
         sourceImage = nil
         resultImage = nil
+    }
+}
+
+/// "Replace background with white" switch, shared by the start and result screens.
+struct BackgroundToggle: View {
+    @Binding var replaceBackground: Bool
+
+    var body: some View {
+        Toggle(isOn: $replaceBackground) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Replace background with white").font(.body.weight(.medium))
+                Text(replaceBackground
+                     ? "Removes the background and puts you on plain white."
+                     : "Keeps your photo's own background. Use this if it is already plain white.")
+                    .font(.caption)
+                    .foregroundStyle(Theme.secondaryText)
+            }
+        }
+        .tint(Theme.accent)
+        .padding(14)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }
 

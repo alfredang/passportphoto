@@ -21,16 +21,19 @@ enum ProcessingError: LocalizedError {
 /// 1. Isolates the person with a Vision foreground mask (removes background + distractors).
 /// 2. Composites the person onto a pure white background.
 /// 3. Crops & scales around the detected face to the chosen spec at 300 DPI.
+///
+/// With `replaceBackground` off, steps 1–2 are skipped and the original pixels are kept
+/// (for photos already taken against a plain white wall).
 struct PassportPhotoProcessor {
     private let ciContext = CIContext(options: [.useSoftwareRenderer: false])
 
-    func process(_ input: UIImage, spec: PhotoSpec) async throws -> UIImage {
+    func process(_ input: UIImage, spec: PhotoSpec, replaceBackground: Bool = true) async throws -> UIImage {
         try await Task.detached(priority: .userInitiated) {
-            try Self.run(input, spec: spec, context: ciContext)
+            try Self.run(input, spec: spec, replaceBackground: replaceBackground, context: ciContext)
         }.value
     }
 
-    private static func run(_ input: UIImage, spec: PhotoSpec, context: CIContext) throws -> UIImage {
+    private static func run(_ input: UIImage, spec: PhotoSpec, replaceBackground: Bool, context: CIContext) throws -> UIImage {
         // 1. Normalize orientation to .up so all coordinate math is straightforward.
         guard let normalized = input.normalizedUp(),
               let cgImage = normalized.cgImage else {
@@ -40,6 +43,14 @@ struct PassportPhotoProcessor {
         let extent = ciImage.extent
         let W = extent.width
         let H = extent.height
+
+        // Keep the original background: crop and scale only.
+        if !replaceBackground {
+            let size = CGSize(width: W, height: H)
+            let cropRect = clampedInside(
+                faceAwareCropRect(cgImage: cgImage, imageSize: size, spec: spec), imageSize: size)
+            return renderFinal(from: UIImage(cgImage: cgImage), cropRect: cropRect, spec: spec)
+        }
 
         let handler = VNImageRequestHandler(cgImage: cgImage, orientation: .up, options: [:])
 
@@ -128,6 +139,19 @@ struct PassportPhotoProcessor {
         let cropLeft = faceCenterX - cropWidth / 2
 
         return CGRect(x: cropLeft, y: cropTop, width: cropWidth, height: cropHeight)
+    }
+
+    /// Shifts the crop so it stays inside the photo (no white bars over the original background).
+    /// A crop larger than the photo is left as is.
+    private static func clampedInside(_ rect: CGRect, imageSize: CGSize) -> CGRect {
+        var r = rect
+        if r.width <= imageSize.width {
+            r.origin.x = min(max(r.minX, 0), imageSize.width - r.width)
+        }
+        if r.height <= imageSize.height {
+            r.origin.y = min(max(r.minY, 0), imageSize.height - r.height)
+        }
+        return r
     }
 
     private static func centeredCrop(imageSize: CGSize, spec: PhotoSpec) -> CGRect {
