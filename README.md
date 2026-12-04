@@ -1,6 +1,6 @@
 # Passport Photo 📸
 
-> Turn a selfie into a clean, compliant passport photo — background removed, distractions filtered out, and cropped to an official size. **100% on-device.**
+> Passport photos, right the first time: checked against official rules, cropped to an official size and laid out on a 4×6 print. **100% on-device.**
 
 ![Platform](https://img.shields.io/badge/platform-iOS%2017%2B-blue)
 ![Swift](https://img.shields.io/badge/Swift-5.9-orange?logo=swift)
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="screenshot.png" alt="Passport Photo — home screen" width="300" />
+  <img src="screenshot.png" alt="Passport Photo: home screen" width="300" />
 </p>
 
 > 📲 **Now available on the App Store** — [Tertiary Passport Photo](https://apps.apple.com/us/app/tertiary-passport-photo/id6782430909)
@@ -24,14 +24,15 @@
 ## ✨ Features
 
 - **One-tap selfie capture** with a front-camera view and a head-positioning oval guide.
-- **Automatic background removal** using Apple's Vision foreground-instance segmentation — isolates you and drops everything else.
-- **Pure white background** compositing that meets passport / visa requirements.
+- **Optional background replacement** using Apple's Vision foreground-instance segmentation, for countries that accept it.
 - **Distraction & noise filtering** — clutter behind you is removed, edges are softened for a clean cut-out.
 - **Face-aware cropping** that sizes and positions your head to official specifications (head height & eye line).
 - **Per-country sizes** — pick your country (🇸🇬 Singapore by default) and the photo is cropped to that country's official passport dimensions.
 - **300 DPI print-ready output** rendered at the exact pixel dimensions each authority expects.
 - **4×6 inch print sheet** — lay out 1 to 6 photos (2 by default) on a standard 4×6 print, with spacing and dashed cutting guides.
-- **Keep your own background** — switch off "Replace background with white" when your photo is already on a plain white wall; it is only cropped and sized.
+- **Per-country edit rules** — Singapore, US, UK, EU, Australia and Canada reject digitally altered photos, so for these countries the photo is kept as taken (only cropped and resized) and the app warns if you switch on background replacement. India, China, Japan and Malaysia replace the background with white by default.
+- **Photo check** — every result is checked for one face, head level and facing the camera, eyes open and a neutral expression, head size and position, even lighting, and a plain, light background, with what to fix. Links to the official rules for Singapore, the US and the UK.
+- **Live camera coach** — a one-line hint (move closer, center your face, keep your head level, look straight at the camera) and a green oval when the pose is right.
 - **Save to Photos or Share** directly from the app.
 - **Feedback & About tabs** — message us on WhatsApp, view app/developer info.
 - **Privacy first** — every image is processed on-device. Nothing is uploaded.
@@ -60,9 +61,12 @@ The default is **Singapore (35 × 45 mm)**. Output pixel sizes are at 300 DPI.
             (background/clutter removed)    (CIBlendWithMask)        (head size + eye line)   (300 DPI)
 ```
 
+For countries that reject edited photos (and whenever "Replace background with white" is off), steps 1 and 2 are skipped: the photo is only cropped and resized.
+
 1. **Segment** — `VNGenerateForegroundInstanceMaskRequest` produces a high-resolution person mask.
 2. **Composite** — Core Image `CIBlendWithMask` places the subject over a solid white background; the mask edge is lightly feathered.
 3. **Crop** — `VNDetectFaceRectanglesRequest` locates the face; the crop is scaled so the head fills the spec's target fraction and the eye line sits at the required height, padding with white where needed.
+4. **Check** — `VNDetectFaceRectanglesRequest` (roll, yaw, pitch) and `VNDetectFaceLandmarksRequest` (eye and lip opening) plus low-resolution brightness sampling of the face and background produce the photo check ([`PhotoCheck.swift`](Sources/PhotoCheck.swift)). The live camera coach runs face detection on preview frames ([`LiveFaceCoach.swift`](Sources/LiveFaceCoach.swift)).
 
 ## 🏗️ Tech Stack
 
@@ -105,12 +109,15 @@ passportphoto/
 ├── Sources/
 │   ├── PassportPhotoApp.swift       # App entry point
 │   ├── ContentView.swift            # Root tab bar + main photo flow + background switch
-│   ├── CameraView.swift             # Camera UI + preview bridge
-│   ├── CameraManager.swift          # AVFoundation capture session
+│   ├── HeroBanner.swift             # Home-screen banner with mock passport photos
+│   ├── CameraView.swift             # Camera UI + preview bridge + live hint
+│   ├── CameraManager.swift          # AVFoundation capture session + preview frames
+│   ├── LiveFaceCoach.swift          # Live pose coaching from camera frames
 │   ├── PassportPhotoProcessor.swift # Vision segmentation + crop engine
+│   ├── PhotoCheck.swift             # Face/pose/landmark detection + photo checklist
 │   ├── PrintSheet.swift             # 4×6 in print-sheet layout and rendering
-│   ├── PhotoSpec.swift              # Per-country size specifications
-│   ├── ResultView.swift             # Preview, single photo / 4×6 print, save (300 DPI) & share
+│   ├── PhotoSpec.swift              # Per-country sizes, edit policy and background rule
+│   ├── ResultView.swift             # Preview, photo check, single photo / 4×6 print, save (300 DPI) & share
 │   ├── AboutView.swift              # About tab (app + developer info)
 │   ├── FeedbackView.swift           # Feedback tab (WhatsApp)
 │   └── Theme.swift                  # Design tokens & button styles
@@ -122,7 +129,7 @@ passportphoto/
 
 ## 🔒 Privacy
 
-Passport Photo never sends your images anywhere. Capture, background removal, cropping, and export all happen locally on your device. See [PRIVACY.md](PRIVACY.md) and the Tertiary Infotech [privacy policy](https://www.tertiaryinfotech.com/privacy) and [terms](https://www.tertiaryinfotech.com/terms).
+Passport Photo never sends your images anywhere. Capture, checks, background removal, cropping, and export all happen locally on your device. See [PRIVACY.md](PRIVACY.md) and the Tertiary Infotech [privacy policy](https://www.tertiaryinfotech.com/privacy) and [terms](https://www.tertiaryinfotech.com/terms).
 
 ## 📄 License
 

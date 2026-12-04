@@ -61,16 +61,19 @@ struct CaptureView: View {
             let ovalHeight = ovalWidth * 1.3
             ZStack {
                 Ellipse()
-                    .strokeBorder(.white.opacity(0.9), lineWidth: 3)
+                    .strokeBorder(camera.guidance.ready ? Color.green : .white.opacity(0.9), lineWidth: camera.guidance.ready ? 5 : 3)
                     .frame(width: ovalWidth, height: ovalHeight)
                     .position(x: geo.size.width / 2, y: geo.size.height * 0.42)
                 VStack {
                     Spacer().frame(height: geo.size.height * 0.42 + ovalHeight / 2 + 16)
-                    Text("Center your face in the oval")
+                    Label(camera.guidance.message,
+                          systemImage: camera.guidance.ready ? "checkmark.circle.fill" : "person.crop.circle")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 14).padding(.vertical, 8)
-                        .background(.black.opacity(0.45), in: Capsule())
+                        .background(camera.guidance.ready ? Color.green.opacity(0.8) : .black.opacity(0.45), in: Capsule())
+                        .animation(.easeInOut(duration: 0.2), value: camera.guidance)
+                        .accessibilityAddTraits(.updatesFrequently)
                     Spacer()
                 }
             }

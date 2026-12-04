@@ -19,14 +19,15 @@ struct ContentView: View {
 /// The main passport-photo creation flow.
 struct MakePhotoView: View {
     @State private var sourceImage: UIImage?
-    @State private var resultImage: UIImage?
+    @State private var result: ProcessedPhoto?
     @State private var spec: PhotoSpec = .default
     @State private var isProcessing = false
     @State private var errorMessage: String?
     @State private var showCamera = false
     @State private var pickerItem: PhotosPickerItem?
-    /// Off = keep the photo's own background (e.g. already taken against a white wall).
-    @AppStorage("replaceBackground") private var replaceBackground = true
+    /// Off = keep the photo's own background, with no digital edits. Defaults to the
+    /// country's rule: off for countries that reject altered photos (US, UK, Singapore...).
+    @State private var replaceBackground = PhotoSpec.default.allowsBackgroundReplacement
 
     private let processor = PassportPhotoProcessor()
 
@@ -36,8 +37,9 @@ struct MakePhotoView: View {
                 Theme.background.ignoresSafeArea()
                 content
             }
-            .navigationTitle("Passport Photo")
-            .navigationBarTitleDisplayMode(.large)
+            .navigationTitle(result == nil ? "" : "Your Passport Photo")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(result == nil ? .hidden : .visible, for: .navigationBar)
         }
         .fullScreenCover(isPresented: $showCamera) {
             CaptureView(
@@ -72,14 +74,16 @@ struct MakePhotoView: View {
 
     @ViewBuilder
     private var content: some View {
-        if let resultImage {
+        if let result {
             ResultView(
-                image: resultImage,
+                image: result.image,
+                checks: result.checks,
                 spec: spec,
                 replaceBackground: replaceBackground,
                 onRetake: reset,
                 onChangeSpec: { newSpec in
                     spec = newSpec
+                    replaceBackground = newSpec.allowsBackgroundReplacement
                     if let sourceImage { process(sourceImage) }
                 },
                 onChangeBackground: { replace in
@@ -98,9 +102,9 @@ struct MakePhotoView: View {
     private var startScreen: some View {
         ScrollView {
             VStack(spacing: 28) {
-                heroCard
+                HeroBanner()
                 countryPicker
-                BackgroundToggle(replaceBackground: $replaceBackground)
+                BackgroundToggle(replaceBackground: $replaceBackground, spec: spec)
                 actionButtons
                 tips
             }
@@ -109,24 +113,9 @@ struct MakePhotoView: View {
         .overlay {
             if isProcessing { processingOverlay }
         }
-    }
-
-    private var heroCard: some View {
-        VStack(spacing: 14) {
-            Image(systemName: "person.crop.square.badge.camera")
-                .font(.system(size: 56))
-                .foregroundStyle(Theme.accent)
-            Text("Studio-quality passport photos")
-                .font(.title3.bold())
-                .multilineTextAlignment(.center)
-            Text("Take a selfie and we'll remove the background, crop it to an official size, and lay it out on a 4×6 print — all on your device.")
-                .font(.subheadline)
-                .foregroundStyle(Theme.secondaryText)
-                .multilineTextAlignment(.center)
+        .onChange(of: spec) { _, newSpec in
+            replaceBackground = newSpec.allowsBackgroundReplacement
         }
-        .frame(maxWidth: .infinity)
-        .padding(24)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous))
     }
 
     private var countryPicker: some View {
@@ -177,6 +166,7 @@ struct MakePhotoView: View {
 
     private var tips: some View {
         VStack(alignment: .leading, spacing: 8) {
+            tip("Stand in front of a plain white or light wall")
             tip("Face the camera with a neutral expression")
             tip("Use even lighting and avoid shadows")
             tip("Keep your whole head and shoulders in frame")
@@ -212,8 +202,7 @@ struct MakePhotoView: View {
         errorMessage = nil
         Task {
             do {
-                let result = try await processor.process(image, spec: spec, replaceBackground: replaceBackground)
-                resultImage = result
+                result = try await processor.process(image, spec: spec, replaceBackground: replaceBackground)
             } catch {
                 errorMessage = error.localizedDescription
             }
@@ -223,26 +212,39 @@ struct MakePhotoView: View {
 
     private func reset() {
         sourceImage = nil
-        resultImage = nil
+        result = nil
     }
 }
 
 /// "Replace background with white" switch, shared by the start and result screens.
+/// It defaults to the country's rule and warns when the country rejects altered photos.
 struct BackgroundToggle: View {
     @Binding var replaceBackground: Bool
+    let spec: PhotoSpec
+
+    private var warns: Bool { replaceBackground && !spec.allowsBackgroundReplacement }
 
     var body: some View {
-        Toggle(isOn: $replaceBackground) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Replace background with white").font(.body.weight(.medium))
-                Text(replaceBackground
-                     ? "Removes the background and puts you on plain white."
-                     : "Keeps your photo's own background. Use this if it is already plain white.")
-                    .font(.caption)
-                    .foregroundStyle(Theme.secondaryText)
+        VStack(alignment: .leading, spacing: 10) {
+            Toggle(isOn: $replaceBackground) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Replace background with white").font(.body.weight(.medium))
+                    Text(replaceBackground
+                         ? "Removes the background and puts you on plain white."
+                         : "No digital edits: your photo is only cropped and resized. Take it against a \(spec.backgroundRule) wall.")
+                        .font(.caption)
+                        .foregroundStyle(Theme.secondaryText)
+                }
+            }
+            .tint(Theme.accent)
+
+            if warns {
+                Label("\(spec.country) does not accept digitally altered photos. An edited background may be rejected.",
+                      systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.orange)
             }
         }
-        .tint(Theme.accent)
         .padding(14)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }

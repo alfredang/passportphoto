@@ -6,8 +6,8 @@ options:
   createIntermediateGroups: true
 settings:
   base:
-    MARKETING_VERSION: "1.1.0"
-    CURRENT_PROJECT_VERSION: "3"
+    MARKETING_VERSION: "1.2.0"
+    CURRENT_PROJECT_VERSION: "4"
     DEVELOPMENT_TEAM: "GU9WTSTX9M"
     SWIFT_VERSION: "5.0"
     GENERATE_INFOPLIST_FILE: NO

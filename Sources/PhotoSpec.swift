@@ -17,6 +17,21 @@ struct PhotoSpec: Identifiable, Hashable {
     let headHeightFraction: Double
     /// Vertical position of the eye line measured from the bottom, as a fraction of height.
     let eyeLineFromBottom: Double
+    /// Whether the authority accepts digitally edited photos (e.g. a replaced background).
+    var editPolicy: EditPolicy = .strict
+    /// The background the authority asks for, e.g. "plain white".
+    var backgroundRule: String = "plain white"
+    /// Official photo rules, shown on the result screen.
+    var rulesURL: URL? = nil
+
+    enum EditPolicy: Hashable {
+        /// Only cropping and resizing are allowed: no background replacement or retouching.
+        case strict
+        /// Background replacement is accepted.
+        case allowed
+    }
+
+    var allowsBackgroundReplacement: Bool { editPolicy == .allowed }
 
     private static let dpi: Double = 300
     private static let mmPerInch: Double = 25.4
@@ -41,34 +56,47 @@ struct PhotoSpec: Identifiable, Hashable {
     // MARK: Country specs
 
     static let singapore = PhotoSpec(id: "SG", country: "Singapore", flag: "🇸🇬",
-        widthMM: 35, heightMM: 45, headHeightFraction: 0.72, eyeLineFromBottom: 0.55)
+        widthMM: 35, heightMM: 45, headHeightFraction: 0.72, eyeLineFromBottom: 0.55,
+        editPolicy: .strict, backgroundRule: "plain white",
+        rulesURL: URL(string: "https://www.ica.gov.sg/photo-guidelines"))
 
     static let unitedStates = PhotoSpec(id: "US", country: "United States", flag: "🇺🇸",
-        widthMM: 51, heightMM: 51, headHeightFraction: 0.60, eyeLineFromBottom: 0.58)
+        widthMM: 51, heightMM: 51, headHeightFraction: 0.60, eyeLineFromBottom: 0.58,
+        editPolicy: .strict, backgroundRule: "plain white or off-white",
+        rulesURL: URL(string: "https://travel.state.gov/en/passports/apply/help/photos.html"))
 
     static let unitedKingdom = PhotoSpec(id: "GB", country: "United Kingdom", flag: "🇬🇧",
-        widthMM: 35, heightMM: 45, headHeightFraction: 0.72, eyeLineFromBottom: 0.55)
+        widthMM: 35, heightMM: 45, headHeightFraction: 0.72, eyeLineFromBottom: 0.55,
+        editPolicy: .strict, backgroundRule: "plain cream or light grey",
+        rulesURL: URL(string: "https://www.gov.uk/photos-for-passports"))
 
     static let schengen = PhotoSpec(id: "EU", country: "EU / Schengen", flag: "🇪🇺",
-        widthMM: 35, heightMM: 45, headHeightFraction: 0.78, eyeLineFromBottom: 0.52)
+        widthMM: 35, heightMM: 45, headHeightFraction: 0.78, eyeLineFromBottom: 0.52,
+        editPolicy: .strict, backgroundRule: "plain light-coloured")
 
     static let australia = PhotoSpec(id: "AU", country: "Australia", flag: "🇦🇺",
-        widthMM: 35, heightMM: 45, headHeightFraction: 0.72, eyeLineFromBottom: 0.55)
+        widthMM: 35, heightMM: 45, headHeightFraction: 0.72, eyeLineFromBottom: 0.55,
+        editPolicy: .strict, backgroundRule: "plain white or light grey")
 
     static let canada = PhotoSpec(id: "CA", country: "Canada", flag: "🇨🇦",
-        widthMM: 50, heightMM: 70, headHeightFraction: 0.45, eyeLineFromBottom: 0.55)
+        widthMM: 50, heightMM: 70, headHeightFraction: 0.45, eyeLineFromBottom: 0.55,
+        editPolicy: .strict, backgroundRule: "plain white or light-coloured")
 
     static let india = PhotoSpec(id: "IN", country: "India", flag: "🇮🇳",
-        widthMM: 35, heightMM: 45, headHeightFraction: 0.72, eyeLineFromBottom: 0.55)
+        widthMM: 35, heightMM: 45, headHeightFraction: 0.72, eyeLineFromBottom: 0.55,
+        editPolicy: .allowed, backgroundRule: "plain white")
 
     static let china = PhotoSpec(id: "CN", country: "China", flag: "🇨🇳",
-        widthMM: 33, heightMM: 48, headHeightFraction: 0.70, eyeLineFromBottom: 0.55)
+        widthMM: 33, heightMM: 48, headHeightFraction: 0.70, eyeLineFromBottom: 0.55,
+        editPolicy: .allowed, backgroundRule: "plain white")
 
     static let japan = PhotoSpec(id: "JP", country: "Japan", flag: "🇯🇵",
-        widthMM: 35, heightMM: 45, headHeightFraction: 0.72, eyeLineFromBottom: 0.55)
+        widthMM: 35, heightMM: 45, headHeightFraction: 0.72, eyeLineFromBottom: 0.55,
+        editPolicy: .allowed, backgroundRule: "plain, light-coloured")
 
     static let malaysia = PhotoSpec(id: "MY", country: "Malaysia", flag: "🇲🇾",
-        widthMM: 35, heightMM: 50, headHeightFraction: 0.70, eyeLineFromBottom: 0.55)
+        widthMM: 35, heightMM: 50, headHeightFraction: 0.70, eyeLineFromBottom: 0.55,
+        editPolicy: .allowed, backgroundRule: "plain white")
 
     /// All supported countries, Singapore first (default).
     static let all: [PhotoSpec] = [

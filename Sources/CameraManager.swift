@@ -7,11 +7,22 @@ final class CameraManager: NSObject, ObservableObject {
 
     @Published var status: Status = .unconfigured
     @Published var capturedImage: UIImage?
+    @Published var guidance: CaptureGuidance = .initial
 
     let session = AVCaptureSession()
     private let output = AVCapturePhotoOutput()
     private let sessionQueue = DispatchQueue(label: "com.alfredang.passportphoto.session")
     private var currentPosition: AVCaptureDevice.Position = .front
+    private let videoOutput = AVCaptureVideoDataOutput()
+    private let videoQueue = DispatchQueue(label: "com.alfredang.passportphoto.coach")
+    private let coach = LiveFaceCoach()
+
+    override init() {
+        super.init()
+        coach.onGuidance = { [weak self] g in
+            MainActor.assumeIsolated { self?.guidance = g }
+        }
+    }
 
     func requestAccessAndConfigure() {
         switch AVCaptureDevice.authorizationStatus(for: .video) {
@@ -44,8 +55,16 @@ final class CameraManager: NSObject, ObservableObject {
                 return
             }
             self.session.addInput(input)
+            self.coach.position = self.currentPosition
 
-            if self.session.canAddOutput(self.output) {
+            // Live pose coaching from preview frames (kept small and dropped when busy).
+            if !self.session.outputs.contains(self.videoOutput), self.session.canAddOutput(self.videoOutput) {
+                self.videoOutput.alwaysDiscardsLateVideoFrames = true
+                self.videoOutput.setSampleBufferDelegate(self.coach, queue: self.videoQueue)
+                self.session.addOutput(self.videoOutput)
+            }
+
+            if !self.session.outputs.contains(self.output), self.session.canAddOutput(self.output) {
                 self.session.addOutput(self.output)
                 self.output.maxPhotoQualityPrioritization = .quality
             }

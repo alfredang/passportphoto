@@ -7,11 +7,14 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		10A7D8AAC05EBFBAD691D72E /* LiveFaceCoach.swift in Sources */ = {isa = PBXBuildFile; fileRef = 207500AD2634830AE6737A97 /* LiveFaceCoach.swift */; };
+		595B98EEA005EC7C49FA6909 /* PhotoCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35320504C7F0E54B87E6C2FB /* PhotoCheck.swift */; };
 		64BAA22CE675A15F54CFCC55 /* PassportPhotoProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AC154DABF4BC20099DDF3E9 /* PassportPhotoProcessor.swift */; };
 		91B8F2196583E56A3617937A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F4296B5D60B5AB568E6F6ABC /* Assets.xcassets */; };
 		99D876C641788F92836D46D3 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB280B33B20166254942D023 /* Theme.swift */; };
 		9F82085552CE760BFC9F6A2D /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F72BEBB779AA2A8C5225C68C /* ContentView.swift */; };
 		9F9788FCD3E96BD0BC983977 /* PhotoSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24771915A395A3574187E33E /* PhotoSpec.swift */; };
+		AAC05D4826F15903E1FCD902 /* HeroBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8D16C48862281AC98C45765 /* HeroBanner.swift */; };
 		AF75ECD85DD216ECC28A7874 /* CameraManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD5FCEE98AD248F3FACCA919 /* CameraManager.swift */; };
 		C07A6002E02C50AE9219C9EC /* PrintSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDCAFE1682BD645A6E63CD6E /* PrintSheet.swift */; };
 		CF6307A1F5C6164E82E61E91 /* PassportPhotoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2F70572D6AFFD3496CCFBE /* PassportPhotoApp.swift */; };
@@ -22,8 +25,10 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		207500AD2634830AE6737A97 /* LiveFaceCoach.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveFaceCoach.swift; sourceTree = "<group>"; };
 		23CF24A7196D628D39D331E2 /* ResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultView.swift; sourceTree = "<group>"; };
 		24771915A395A3574187E33E /* PhotoSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSpec.swift; sourceTree = "<group>"; };
+		35320504C7F0E54B87E6C2FB /* PhotoCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoCheck.swift; sourceTree = "<group>"; };
 		3AC154DABF4BC20099DDF3E9 /* PassportPhotoProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PassportPhotoProcessor.swift; sourceTree = "<group>"; };
 		5024EB9570D6231DFD5C4B9A /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
 		53812B7F18A46BB0220BF323 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -34,6 +39,7 @@
 		D55A8C38FA1B5723B9C9814B /* FeedbackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackView.swift; sourceTree = "<group>"; };
 		D7C38F5324C264A9572E9A68 /* PassportPhoto.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PassportPhoto.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DDCAFE1682BD645A6E63CD6E /* PrintSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrintSheet.swift; sourceTree = "<group>"; };
+		E8D16C48862281AC98C45765 /* HeroBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroBanner.swift; sourceTree = "<group>"; };
 		F4296B5D60B5AB568E6F6ABC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F72BEBB779AA2A8C5225C68C /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -64,9 +70,12 @@
 				7D9073FA1988D8844EE23D3D /* CameraView.swift */,
 				F72BEBB779AA2A8C5225C68C /* ContentView.swift */,
 				D55A8C38FA1B5723B9C9814B /* FeedbackView.swift */,
+				E8D16C48862281AC98C45765 /* HeroBanner.swift */,
 				53812B7F18A46BB0220BF323 /* Info.plist */,
+				207500AD2634830AE6737A97 /* LiveFaceCoach.swift */,
 				AC2F70572D6AFFD3496CCFBE /* PassportPhotoApp.swift */,
 				3AC154DABF4BC20099DDF3E9 /* PassportPhotoProcessor.swift */,
+				35320504C7F0E54B87E6C2FB /* PhotoCheck.swift */,
 				24771915A395A3574187E33E /* PhotoSpec.swift */,
 				DDCAFE1682BD645A6E63CD6E /* PrintSheet.swift */,
 				23CF24A7196D628D39D331E2 /* ResultView.swift */,
@@ -159,8 +168,11 @@
 				EECDD3DFD8D2A457D02A15AB /* CameraView.swift in Sources */,
 				9F82085552CE760BFC9F6A2D /* ContentView.swift in Sources */,
 				E5F03CEB0B62401BBE8D1792 /* FeedbackView.swift in Sources */,
+				AAC05D4826F15903E1FCD902 /* HeroBanner.swift in Sources */,
+				10A7D8AAC05EBFBAD691D72E /* LiveFaceCoach.swift in Sources */,
 				CF6307A1F5C6164E82E61E91 /* PassportPhotoApp.swift in Sources */,
 				64BAA22CE675A15F54CFCC55 /* PassportPhotoProcessor.swift in Sources */,
+				595B98EEA005EC7C49FA6909 /* PhotoCheck.swift in Sources */,
 				9F9788FCD3E96BD0BC983977 /* PhotoSpec.swift in Sources */,
 				C07A6002E02C50AE9219C9EC /* PrintSheet.swift in Sources */,
 				E4FBF68509A798CAD96DAD74 /* ResultView.swift in Sources */,
@@ -205,7 +217,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = GU9WTSTX9M;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -226,7 +238,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.2.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -312,7 +324,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = GU9WTSTX9M;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -327,7 +339,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.2.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

@@ -23,17 +23,20 @@ enum ProcessingError: LocalizedError {
 /// 3. Crops & scales around the detected face to the chosen spec at 300 DPI.
 ///
 /// With `replaceBackground` off, steps 1–2 are skipped and the original pixels are kept
-/// (for photos already taken against a plain white wall).
+/// (for photos already taken against a plain white wall, and for countries such as the US,
+/// UK and Singapore that do not accept digitally altered photos).
+///
+/// Every result carries a photo check (pose, expression, framing, lighting, background).
 struct PassportPhotoProcessor {
     private let ciContext = CIContext(options: [.useSoftwareRenderer: false])
 
-    func process(_ input: UIImage, spec: PhotoSpec, replaceBackground: Bool = true) async throws -> UIImage {
+    func process(_ input: UIImage, spec: PhotoSpec, replaceBackground: Bool = true) async throws -> ProcessedPhoto {
         try await Task.detached(priority: .userInitiated) {
             try Self.run(input, spec: spec, replaceBackground: replaceBackground, context: ciContext)
         }.value
     }
 
-    private static func run(_ input: UIImage, spec: PhotoSpec, replaceBackground: Bool, context: CIContext) throws -> UIImage {
+    private static func run(_ input: UIImage, spec: PhotoSpec, replaceBackground: Bool, context: CIContext) throws -> ProcessedPhoto {
         // 1. Normalize orientation to .up so all coordinate math is straightforward.
         guard let normalized = input.normalizedUp(),
               let cgImage = normalized.cgImage else {
@@ -43,13 +46,17 @@ struct PassportPhotoProcessor {
         let extent = ciImage.extent
         let W = extent.width
         let H = extent.height
+        let size = CGSize(width: W, height: H)
 
-        // Keep the original background: crop and scale only.
+        // Face, pose and landmarks: used for the crop and for the photo check.
+        let face = FaceInfo.detect(in: cgImage)
+        let cropRect = faceAwareCropRect(face: face, imageSize: size, spec: spec)
+
+        // Keep the original background: crop and scale only (no digital edits).
         if !replaceBackground {
-            let size = CGSize(width: W, height: H)
-            let cropRect = clampedInside(
-                faceAwareCropRect(cgImage: cgImage, imageSize: size, spec: spec), imageSize: size)
-            return renderFinal(from: UIImage(cgImage: cgImage), cropRect: cropRect, spec: spec)
+            let placed = clampedInside(cropRect, imageSize: size)
+            let photo = renderFinal(from: UIImage(cgImage: cgImage), cropRect: placed, spec: spec)
+            return finish(photo, face: face, source: cgImage, spec: spec, replaced: false, crop: cropRect, placed: placed)
         }
 
         let handler = VNImageRequestHandler(cgImage: cgImage, orientation: .up, options: [:])
@@ -93,38 +100,26 @@ struct PassportPhotoProcessor {
         guard let compositedCG = context.createCGImage(composited, from: extent) else {
             throw ProcessingError.maskFailed
         }
-        let compositedImage = UIImage(cgImage: compositedCG)
 
-        // 4. Determine the crop rectangle from face geometry (top-left coordinates).
-        let cropRect = faceAwareCropRect(cgImage: cgImage, imageSize: CGSize(width: W, height: H), spec: spec)
+        // 4. Render the final fixed-size photo, padding with white where needed.
+        let photo = renderFinal(from: UIImage(cgImage: compositedCG), cropRect: cropRect, spec: spec)
+        return finish(photo, face: face, source: cgImage, spec: spec, replaced: true, crop: cropRect, placed: cropRect)
+    }
 
-        // 5. Render the final fixed-size photo, padding with white where needed.
-        return renderFinal(from: compositedImage, cropRect: cropRect, spec: spec)
+    private static func finish(_ photo: UIImage, face: FaceInfo, source: CGImage, spec: PhotoSpec,
+                               replaced: Bool, crop: CGRect, placed: CGRect) -> ProcessedPhoto {
+        guard let out = photo.cgImage else { return ProcessedPhoto(image: photo, checks: []) }
+        let checks = PhotoChecker.checks(face: face, source: source, output: out, spec: spec,
+                                         replacedBackground: replaced, cropRect: crop, placedRect: placed)
+        return ProcessedPhoto(image: photo, checks: checks)
     }
 
     /// Computes the crop rectangle in TOP-LEFT pixel coordinates.
-    private static func faceAwareCropRect(cgImage: CGImage, imageSize: CGSize, spec: PhotoSpec) -> CGRect {
-        let W = imageSize.width
-        let H = imageSize.height
-
-        let faceRequest = VNDetectFaceRectanglesRequest()
-        let handler = VNImageRequestHandler(cgImage: cgImage, orientation: .up, options: [:])
-        try? handler.perform([faceRequest])
-
-        guard let face = (faceRequest.results)?
-            .max(by: { $0.boundingBox.width * $0.boundingBox.height < $1.boundingBox.width * $1.boundingBox.height }) else {
+    private static func faceAwareCropRect(face: FaceInfo, imageSize: CGSize, spec: PhotoSpec) -> CGRect {
+        guard let faceTL = face.faceRect else {
             // Fallback: centered crop to the spec aspect ratio.
             return centeredCrop(imageSize: imageSize, spec: spec)
         }
-
-        // Vision boundingBox is normalized, origin bottom-left → convert to top-left pixels.
-        let bb = face.boundingBox
-        let faceTL = CGRect(
-            x: bb.minX * W,
-            y: (1 - bb.maxY) * H,
-            width: bb.width * W,
-            height: bb.height * H
-        )
 
         // The detected face rect ≈ brow→chin. Extend ~1.5x to approximate crown→chin (full head).
         let headHeight = faceTL.height * 1.5
