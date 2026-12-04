@@ -104,22 +104,25 @@ passportphoto/
 ├── project.yml                      # XcodeGen project definition
 ├── Sources/
 │   ├── PassportPhotoApp.swift       # App entry point
-│   ├── ContentView.swift            # Root tab bar + main photo flow
+│   ├── ContentView.swift            # Root tab bar + main photo flow + background switch
 │   ├── CameraView.swift             # Camera UI + preview bridge
 │   ├── CameraManager.swift          # AVFoundation capture session
 │   ├── PassportPhotoProcessor.swift # Vision segmentation + crop engine
+│   ├── PrintSheet.swift             # 4×6 in print-sheet layout and rendering
 │   ├── PhotoSpec.swift              # Per-country size specifications
-│   ├── ResultView.swift             # Preview, save & share
+│   ├── ResultView.swift             # Preview, single photo / 4×6 print, save (300 DPI) & share
 │   ├── AboutView.swift              # About tab (app + developer info)
 │   ├── FeedbackView.swift           # Feedback tab (WhatsApp)
 │   └── Theme.swift                  # Design tokens & button styles
-└── Resources/
-    └── Assets.xcassets              # App icon & accent color
+├── Resources/
+│   └── Assets.xcassets              # App icon & accent color
+├── CHANGELOG.md                     # Release notes (source of truth for What's New)
+└── PRIVACY.md                       # Privacy policy (on-device, no data collection)
 ```
 
 ## 🔒 Privacy
 
-Passport Photo never sends your images anywhere. Capture, background removal, cropping, and export all happen locally on your device.
+Passport Photo never sends your images anywhere. Capture, background removal, cropping, and export all happen locally on your device. See [PRIVACY.md](PRIVACY.md) and the Tertiary Infotech [privacy policy](https://www.tertiaryinfotech.com/privacy) and [terms](https://www.tertiaryinfotech.com/terms).
 
 ## 📄 License
 
